@@ -2,25 +2,30 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { useColors } from "@/hooks/use-colors";
 
+import { FONT } from "./type";
+
 type Props<T extends string> = {
+  label: string;
   options: { value: T; label: string }[];
   value: T;
   onChange: (value: T) => void;
-  /** Use the page color when the chips sit on a card. */
-  onCard?: boolean;
 };
 
-export function Chips<T extends string>({
+/** Pick one of a few options. The chosen one is filled in. */
+export function Choice<T extends string>({
+  label,
   options,
   value,
   onChange,
-  onCard,
 }: Props<T>) {
   const colors = useColors();
-  const idle = onCard ? colors.background : colors.card;
   return (
-    <View style={styles.row}>
-      {options.map((option) => {
+    <View
+      style={[styles.row, { borderColor: colors.ink }]}
+      role="group"
+      aria-label={label}
+    >
+      {options.map((option, index) => {
         const selected = option.value === value;
         return (
           <Pressable
@@ -30,14 +35,16 @@ export function Chips<T extends string>({
             onPress={() => onChange(option.value)}
             style={({ pressed }) => [
               styles.option,
-              { backgroundColor: selected ? colors.selected : idle },
+              { borderLeftColor: colors.ink },
+              index === 0 && styles.first,
+              selected && { backgroundColor: colors.block },
               pressed && styles.pressed,
             ]}
           >
             <Text
               style={[
-                styles.label,
-                { color: selected ? colors.onSelected : colors.text },
+                styles.text,
+                { color: selected ? colors.onBlock : colors.ink },
               ]}
             >
               {option.label}
@@ -50,13 +57,15 @@ export function Chips<T extends string>({
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+  row: { flexDirection: "row", borderWidth: 1 },
   option: {
+    flex: 1,
     minHeight: 44,
-    paddingHorizontal: 18,
-    borderRadius: 22,
+    alignItems: "center",
     justifyContent: "center",
+    borderLeftWidth: 1,
   },
+  first: { borderLeftWidth: 0 },
   pressed: { opacity: 0.7 },
-  label: { fontSize: 15, fontWeight: "600" },
+  text: { fontFamily: FONT.bold, fontSize: 16 },
 });

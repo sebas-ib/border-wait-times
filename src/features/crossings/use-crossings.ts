@@ -12,7 +12,8 @@ type State = {
 };
 
 // One cache for the whole app: the feed returns every crossing in a single response.
-let state: State = { data: null, loading: false, failed: false };
+const EMPTY: State = { data: null, loading: false, failed: false };
+let state = EMPTY;
 let inFlight: Promise<void> | null = null;
 const listeners = new Set<() => void>();
 
@@ -29,6 +30,9 @@ function subscribe(listener: () => void) {
 }
 
 const getState = () => state;
+// The web server never has waits, so the first browser render must not either, even when another
+// screen has already loaded them.
+const getServerState = () => EMPTY;
 
 export function refreshCrossings(): Promise<void> {
   inFlight ??= (async () => {
@@ -51,7 +55,7 @@ function refreshIfStale() {
 
 /** Shared wait times, refreshed every five minutes while the app is in the foreground. */
 export function useCrossings() {
-  const current = useSyncExternalStore(subscribe, getState, getState);
+  const current = useSyncExternalStore(subscribe, getState, getServerState);
 
   useEffect(() => {
     refreshIfStale();

@@ -1,21 +1,18 @@
-import type { Colors } from "@/hooks/use-colors";
+import type { Words } from "@/i18n/words";
 
 import type { Border, Crossing, Lane, TravelMode } from "./types";
 
-export const MODES: { mode: TravelMode; label: string }[] = [
-  { mode: "car", label: "Car" },
-  { mode: "walk", label: "Walking" },
-  { mode: "truck", label: "Truck" },
-];
+export const MODES: TravelMode[] = ["car", "walk", "truck"];
 
 const OLD_READING_MINUTES = 120;
 
-export function laneName(lane: Lane, border: Border): string {
+export function laneName(lane: Lane, border: Border, words: Words): string {
   switch (lane.kind) {
     case "standard":
-      return "Standard";
+      return words.standard;
+    // CBP's names for its programs, which are the same on the signs in every language.
     case "ready":
-      return "Ready";
+      return "Ready Lane";
     case "fast":
       return "FAST";
     case "trusted":
@@ -23,41 +20,42 @@ export function laneName(lane: Lane, border: Border): string {
   }
 }
 
-export function laneWait(lane: Lane): string {
-  if (lane.status === "closed") return "Closed";
-  if (lane.status !== "open" || lane.delayMinutes === null) return "No data";
-  if (lane.delayMinutes === 0) return "No wait";
-  return formatMinutes(lane.delayMinutes);
+export function laneWait(lane: Lane, words: Words): string {
+  if (lane.status === "closed") return words.closed;
+  if (lane.status !== "open" || lane.delayMinutes === null) return words.noData;
+  return shortWait(lane.delayMinutes, words);
 }
 
-export function formatMinutes(total: number): string {
+export function shortWait(minutes: number, words: Words): string {
+  return minutes === 0 ? words.noWait : formatMinutes(minutes, words);
+}
+
+const formatMinutes = (total: number, words: Words) =>
+  words.duration(Math.floor(total / 60), total % 60);
+
+/** For large type: "1 hour" and "54 min", each on its own line. */
+export function spellWait(total: number, words: Words): string {
+  if (total === 0) return words.noWait;
   if (total < 60) return `${total} min`;
+  const hours = words.hoursLong(Math.floor(total / 60));
   const minutes = total % 60;
-  return `${Math.floor(total / 60)} hr${minutes ? ` ${minutes} min` : ""}`;
+  return minutes ? `${hours}\n${minutes} min` : hours;
 }
 
-export function waitColor(lane: Lane, colors: Colors): string {
-  if (lane.status !== "open" || lane.delayMinutes === null) return colors.muted;
-  if (lane.delayMinutes <= 15) return colors.clear;
-  return lane.delayMinutes <= 45 ? colors.moderate : colors.heavy;
+/** The feed's opening hours, such as "6 am-Midnight", or its own wording when it isn't a range. */
+export function openingHours(hours: string, words: Words): string {
+  if (/^24 hrs\/day$/i.test(hours)) return words.allDay;
+  const [from, to, ...rest] = hours.split("-").map(parseHour);
+  if (from == null || to == null || rest.length > 0) return hours;
+  return words.range(words.clock(from), words.clock(to));
 }
 
-export function direction(border: Border): string {
-  return border === "mexico" ? "Mexico → USA" : "Canada → USA";
-}
-
-export function formatHour(hour: number): string {
-  if (hour === 0) return "Midnight";
-  if (hour === 12) return "Noon";
-  return `${hour % 12} ${hour < 12 ? "AM" : "PM"}`;
-}
-
-/** The top of a chart axis: a round number whose half is also round. */
-export function chartMax(highest: number): number {
-  return (
-    [10, 20, 40, 60, 80, 120, 160].find((top) => highest <= top) ??
-    Math.ceil(highest / 60) * 60
-  );
+function parseHour(text: string): number | null {
+  const time = text.trim().toLowerCase();
+  if (time === "midnight") return 0;
+  if (time === "noon") return 12;
+  const match = time.match(/^(\d{1,2}) (am|pm)$/);
+  return match && (Number(match[1]) % 12) + (match[2] === "pm" ? 12 : 0);
 }
 
 /** The time at the port, falling back to the phone's own time. */
@@ -78,33 +76,25 @@ export function portClock(crossing: Crossing, now: number) {
   };
 }
 
-export function formatAge(from: number, now: number): string {
+export function formatAge(from: number, now: number, words: Words): string {
   const minutes = Math.max(0, Math.floor((now - from) / 60_000));
-  if (minutes < 1) return "just now";
-  if (minutes < 60) return `${minutes} min ago`;
-  return `${Math.floor(minutes / 60)} hr ${minutes % 60} min ago`;
+  return minutes < 1 ? words.justNow : words.ago(formatMinutes(minutes, words));
 }
 
-/** Describes a crossing's least trustworthy reading, so an old one is never hidden. */
-export function readingSummary(
-  crossing: Crossing,
-  now: number,
-): { text: string; warn: boolean } | null {
-  const read = crossing.lanes.filter(
-    (l) => l.status === "open" && l.reportedLabel,
+/** Whether a reading is recent enough to call it the wait right now. */
+export function isFresh(lane: Lane, now: number): boolean {
+  return (
+    lane.reportedAt !== null &&
+    now - lane.reportedAt < OLD_READING_MINUTES * 60_000
   );
-  if (read.length === 0) return null;
+}
 
-  const undated = read.find((l) => l.reportedAt === null);
-  if (undated)
-    return {
-      text: `Marked ${undated.reportedLabel}, may be out of date`,
-      warn: true,
-    };
-
-  const oldest = Math.min(...read.map((l) => l.reportedAt ?? now));
-  return {
-    text: `Reported ${formatAge(oldest, now)}`,
-    warn: now - oldest >= OLD_READING_MINUTES * 60_000,
-  };
+/** When a reading was taken, or null when CBP gave no time. */
+export function readingAge(
+  lane: Lane,
+  now: number,
+  words: Words,
+): string | null {
+  if (lane.reportedAt !== null) return formatAge(lane.reportedAt, now, words);
+  return lane.reportedLabel && words.marked(lane.reportedLabel);
 }

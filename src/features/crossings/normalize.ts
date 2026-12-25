@@ -25,6 +25,8 @@ const NAME_OVERRIDES: Record<
   l24501: { crossingName: "" },
 };
 
+const MAX_MINUTES_AHEAD = 60;
+
 export function normalizeCrossings(
   raw: RawCrossing[],
   fetchedAt: number,
@@ -104,8 +106,9 @@ function parseCount(value = ""): number | null {
 }
 
 /**
- * The feed gives a time without a date. If it is later than the port's own clock, the reading
- * may be from yesterday or simply mislabeled, so its age is unknown.
+ * The feed gives a time without a date. CBP marks new readings with the coming hour, so one that
+ * is slightly ahead of the port's own clock is new. Further ahead, it may be from yesterday or
+ * simply mislabeled, so its age is unknown.
  */
 function readingAgeMinutes(
   label: string | null,
@@ -125,5 +128,5 @@ function readingAgeMinutes(
     : ((Number(hour) % 12) + (period.toLowerCase() === "pm" ? 12 : 0)) * 60 +
       Number(minute);
   const age = Number(clock[1]) * 60 + Number(clock[2]) - readingMinutes;
-  return age >= 0 ? age : null;
+  return age >= -MAX_MINUTES_AHEAD ? Math.max(0, age) : null;
 }
