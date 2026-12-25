@@ -1,5 +1,14 @@
-import { Stack } from 'expo-router';
+import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
+
+import { useColorScheme } from '@/hooks/use-color-scheme';
 
 export default function RootLayout() {
-  return <Stack screenOptions={{ headerShown: false }} />;
+  const dark = useColorScheme() === 'dark';
+  return (
+    <ThemeProvider value={dark ? DarkTheme : DefaultTheme}>
+      <Stack>
+        <Stack.Screen name="index" options={{ title: 'Border waits' }} />
+      </Stack>
+    </ThemeProvider>
+  );
 }
