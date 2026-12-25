@@ -1,7 +1,7 @@
-export type Border = 'mexico' | 'canada';
-export type TravelMode = 'car' | 'walk' | 'truck';
-export type LaneKind = 'standard' | 'ready' | 'trusted' | 'fast';
-export type LaneStatus = 'open' | 'closed' | 'pending' | 'unavailable';
+export type Border = "mexico" | "canada";
+export type TravelMode = "car" | "walk" | "truck";
+export type LaneKind = "standard" | "ready" | "trusted" | "fast";
+export type LaneStatus = "open" | "closed" | "pending" | "unavailable";
 
 export type Lane = {
   mode: TravelMode;
@@ -24,6 +24,8 @@ export type Crossing = {
   crossingName: string;
   hours: string;
   notice: string;
+  /** Add to an epoch time, then read it as UTC, to get the port's local time. */
+  clockOffsetMs: number | null;
   lanes: Lane[];
 };
 
@@ -40,6 +42,8 @@ export type RawCrossing = {
   port_name: string;
   crossing_name?: string;
   hours?: string;
+  /** Local date at the port, as "MM/DD/YYYY". */
+  date?: string;
   /** Local wall-clock time at the port, as "HH:mm:ss". */
   time?: string;
   construction_notice?: string;

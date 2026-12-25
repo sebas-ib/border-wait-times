@@ -1,11 +1,15 @@
-import { useEffect, useSyncExternalStore } from 'react';
-import { AppState } from 'react-native';
+import { useEffect, useSyncExternalStore } from "react";
+import { AppState } from "react-native";
 
-import { fetchCrossings, type CrossingsSnapshot } from './api';
+import { fetchCrossings, type CrossingsSnapshot } from "./api";
 
 const STALE_AFTER_MS = 5 * 60_000;
 
-type State = { data: CrossingsSnapshot | null; loading: boolean; failed: boolean };
+type State = {
+  data: CrossingsSnapshot | null;
+  loading: boolean;
+  failed: boolean;
+};
 
 // One cache for the whole app: the feed returns every crossing in a single response.
 let state: State = { data: null, loading: false, failed: false };
@@ -41,7 +45,8 @@ export function refreshCrossings(): Promise<void> {
 }
 
 function refreshIfStale() {
-  if (!state.data || Date.now() - state.data.fetchedAt >= STALE_AFTER_MS) void refreshCrossings();
+  if (!state.data || Date.now() - state.data.fetchedAt >= STALE_AFTER_MS)
+    void refreshCrossings();
 }
 
 /** Shared wait times, refreshed every five minutes while the app is in the foreground. */
@@ -51,10 +56,10 @@ export function useCrossings() {
   useEffect(() => {
     refreshIfStale();
     const timer = setInterval(() => {
-      if (AppState.currentState === 'active') refreshIfStale();
+      if (AppState.currentState === "active") refreshIfStale();
     }, 60_000);
-    const subscription = AppState.addEventListener('change', (next) => {
-      if (next === 'active') refreshIfStale();
+    const subscription = AppState.addEventListener("change", (next) => {
+      if (next === "active") refreshIfStale();
     });
     return () => {
       clearInterval(timer);

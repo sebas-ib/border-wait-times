@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState } from "react";
 
 /** The current time, updated every 30 seconds so relative times stay correct. */
 export function useNow(): number {

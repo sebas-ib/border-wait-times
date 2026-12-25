@@ -1,5 +1,5 @@
-import { useSyncExternalStore } from 'react';
-import { Appearance } from 'react-native';
+import { useSyncExternalStore } from "react";
+import { Appearance } from "react-native";
 
 function subscribe(onChange: () => void) {
   const subscription = Appearance.addChangeListener(onChange);
@@ -13,5 +13,5 @@ const getScheme = () => Appearance.getColorScheme();
  * theme and renders light, so the first browser render must also be light or hydration fails.
  */
 export function useColorScheme() {
-  return useSyncExternalStore(subscribe, getScheme, () => 'light' as const);
+  return useSyncExternalStore(subscribe, getScheme, () => "light" as const);
 }

@@ -12,7 +12,7 @@ import {
 
 import { BorderFilterControl } from "@/features/crossings/components/border-filter";
 import { CrossingRow } from "@/features/crossings/components/crossing-row";
-import { formatAge } from "@/features/crossings/format";
+import { direction, formatAge } from "@/features/crossings/format";
 import {
   buildSections,
   NO_READINGS_KEY,
@@ -89,7 +89,7 @@ export default function CrossingsScreen() {
               >
                 {failed
                   ? `Couldn't refresh. Showing waits checked ${formatAge(data.fetchedAt, now)}.`
-                  : `Entering the US. Checked ${formatAge(data.fetchedAt, now)}.`}
+                  : `${filter === "all" ? "Entering the US" : direction(filter)}. Checked ${formatAge(data.fetchedAt, now)}.`}
               </Text>
             )}
           </View>
