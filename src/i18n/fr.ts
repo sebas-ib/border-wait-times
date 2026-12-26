@@ -2,10 +2,10 @@ import type { Words } from "./words";
 
 export const fr: Words = {
   language: "Langue",
-  appTitle: "Attente à la frontière",
+  appTitle: "Temps d'attente à la frontière",
   crossingTitle: "Poste frontalier",
 
-  title: "Attente pour entrer aux États-Unis",
+  title: "Temps d'attente à la frontière",
   border: "Frontière",
   from: { mexico: "Du Mexique", canada: "Du Canada" },
   intoUsa: {

@@ -9,7 +9,14 @@
     "userInterfaceStyle": "automatic",
     "ios": {
       "icon": "./assets/expo.icon",
-      "bundleIdentifier": "com.anonymous.border-wait-times"
+      "bundleIdentifier": "com.anonymous.border-wait-times",
+      "infoPlist": {
+        "CFBundleLocalizations": [
+          "en",
+          "es",
+          "fr"
+        ]
+      }
     },
     "android": {
       "adaptiveIcon": {
@@ -18,7 +25,8 @@
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "package": "com.anonymous.borderwaittimes"
     },
     "web": {
       "output": "server",
@@ -34,7 +42,16 @@
           "imageWidth": 76
         }
       ],
-      ["expo-localization", { "supportedLocales": ["en", "es", "fr"] }],
+      [
+        "expo-localization",
+        {
+          "supportedLocales": [
+            "en",
+            "es",
+            "fr"
+          ]
+        }
+      ],
       "expo-sqlite"
     ],
     "experiments": {

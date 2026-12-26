@@ -5,10 +5,10 @@ const plural = (n: number, one: string, many: string) =>
 
 export const en: Words = {
   language: "Language",
-  appTitle: "Border waits",
+  appTitle: "Border wait times",
   crossingTitle: "Crossing",
 
-  title: "Waits to enter the USA",
+  title: "Border wait times",
   border: "Border",
   from: { mexico: "From Mexico", canada: "From Canada" },
   intoUsa: {
