@@ -50,6 +50,7 @@ export type Words = {
   oldWarning: string;
   noReportNow: string;
   averages: string;
+  graphHint: string;
   now: string;
   averagesFor: (day: string) => string;
   noUsual: string;

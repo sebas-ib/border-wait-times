@@ -8,7 +8,7 @@ import { useWide } from "@/hooks/use-wide";
 import { useWords } from "@/i18n/use-words";
 import type { Words } from "@/i18n/words";
 
-import { restOfDay, waitNow, type WaitNow } from "../answer";
+import { waitNow, type WaitNow } from "../answer";
 import {
   laneName,
   MODES,
@@ -21,12 +21,13 @@ import { mainLane } from "../line-map";
 import { placeOf } from "../places";
 import type { Border, Crossing, Lane, LaneKind, TravelMode } from "../types";
 import { useDayHistory } from "../use-day-history";
+import { DayGraph } from "./day-graph";
 import { LaneChoice } from "./lane-choice";
 import { Traffic } from "./traffic";
 
 type Props = { crossing: Crossing; now: number; initialMode?: TravelMode };
 
-/** How long the wait is, and what is usual for the rest of the day. */
+/** How long the wait is, and what is usual through the day. */
 export function AnswerView({ crossing, now, initialMode }: Props) {
   const colors = useColors();
   const words = useWords();
@@ -64,7 +65,7 @@ export function AnswerView({ crossing, now, initialMode }: Props) {
   const answer = describe(lane);
   // Without any report the answer is the usual wait, so hold it until that arrives.
   const waiting = loading && answer.source === "unknown";
-  const averages = restOfDay(history?.[lane.kind], clock.hour);
+  const averages = history?.[lane.kind];
   // Road traffic says nothing about the line for people on foot.
   const place = mode === "walk" ? null : placeOf(crossing.id);
   const options = lanes.map((l) => {
@@ -160,7 +161,7 @@ export function AnswerView({ crossing, now, initialMode }: Props) {
         </View>
 
         <View style={wide && styles.column}>
-          {averages.length > 0 && (
+          {averages && (
             <View style={[styles.list, wide && styles.listWide]}>
               <Text
                 accessibilityRole="header"
@@ -168,27 +169,16 @@ export function AnswerView({ crossing, now, initialMode }: Props) {
               >
                 {words.averages}
               </Text>
-              {averages.map((item) => (
-                <View
-                  key={item.hour}
-                  accessible
-                  style={[styles.item, { borderTopColor: colors.ink }]}
-                >
-                  <Text style={[styles.itemName, { color: colors.ink }]}>
-                    {words.clock(item.hour)}
-                    {item.hour === clock.hour && ` (${words.now})`}
-                  </Text>
-                  <Text style={[styles.itemWait, { color: colors.ink }]}>
-                    {shortWait(item.minutes, words)}
-                  </Text>
-                </View>
-              ))}
+              <DayGraph hours={averages} currentHour={clock.hour} />
+              <Text style={[styles.detail, { color: colors.muted }]}>
+                {words.graphHint}
+              </Text>
               <Text style={[styles.detail, { color: colors.muted }]}>
                 {words.averagesFor(day)}
               </Text>
             </View>
           )}
-          {!loading && !history?.[lane.kind] && (
+          {!loading && !averages && (
             <Text style={[styles.detail, styles.list, { color: colors.muted }]}>
               {history ? words.noUsual : words.usualFailed}
             </Text>
@@ -286,13 +276,4 @@ const styles = StyleSheet.create({
     lineHeight: 26,
     marginBottom: 10,
   },
-  item: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
-    minHeight: 48,
-    borderTopWidth: 1,
-  },
-  itemName: { flex: 1, fontFamily: FONT.medium, fontSize: 18 },
-  itemWait: { fontFamily: FONT.bold, fontSize: 18 },
 });

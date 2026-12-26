@@ -43,7 +43,11 @@ export default function RootLayout() {
         <Stack.Screen name="index" options={{ title: words.appTitle }} />
         <Stack.Screen
           name="crossing/[id]"
-          options={{ title: words.crossingTitle }}
+          options={{
+            title: words.crossingTitle,
+            // Swipe back from the edge only, so a finger can slide along the graph.
+            fullScreenGestureEnabled: false,
+          }}
         />
       </Stack>
     </ThemeProvider>

@@ -28,13 +28,3 @@ export function waitNow(
     ? { source: "unknown", minutes: null }
     : { source: "usual", minutes: usual };
 }
-
-/** The usual waits from this hour to the end of the day, leaving out hours CBP has no average for. */
-export function restOfDay(
-  hours: HourlyWaits | undefined,
-  hour: number,
-): { hour: number; minutes: number }[] {
-  return (hours ?? []).flatMap((minutes, index) =>
-    index >= hour && minutes !== null ? [{ hour: index, minutes }] : [],
-  );
-}

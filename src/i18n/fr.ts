@@ -63,6 +63,8 @@ export const fr: Words = {
     "Ce relevé est ancien. L'attente peut être très différente maintenant.",
   noReportNow: "La CBP n'a pas de relevé en ce moment.",
   averages: "Attentes moyennes aujourd'hui",
+  graphHint:
+    "Choisissez une heure sur le graphique pour voir l'attente moyenne.",
   now: "maintenant",
   averagesFor: (day) =>
     `Moyennes de la CBP pour ${day} à cette période de l'année.`,

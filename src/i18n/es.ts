@@ -62,6 +62,7 @@ export const es: Words = {
     "Este reporte es antiguo. La espera puede ser muy distinta ahora.",
   noReportNow: "CBP no tiene un reporte en este momento.",
   averages: "Esperas promedio de hoy",
+  graphHint: "Elige cualquier hora en la gráfica para ver su espera promedio.",
   now: "ahora",
   averagesFor: (day) => `Promedios de CBP para ${day} en esta época del año.`,
   noUsual: "CBP no tiene esperas habituales para este carril hoy.",

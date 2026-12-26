@@ -59,6 +59,7 @@ export const en: Words = {
   oldWarning: "This is an old report. The wait may be very different now.",
   noReportNow: "CBP has no report right now.",
   averages: "Average waits today",
+  graphHint: "Pick any hour on the graph to see its average wait.",
   now: "now",
   averagesFor: (day) => `CBP averages for ${day} at this time of year.`,
   noUsual: "CBP has no usual waits for this lane today.",

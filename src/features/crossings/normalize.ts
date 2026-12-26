@@ -26,6 +26,9 @@ const NAME_OVERRIDES: Record<
 };
 
 const MAX_MINUTES_AHEAD = 60;
+const HOUR_MS = 3_600_000;
+/** Lets the phone's clock run a little slow without being taken for another time zone. */
+const CLOCK_SLACK_MS = 5 * 60_000;
 
 export function normalizeCrossings(
   raw: RawCrossing[],
@@ -35,8 +38,9 @@ export function normalizeCrossings(
 }
 
 function normalizeCrossing(raw: RawCrossing, fetchedAt: number): Crossing {
+  const clock = portClockOffset(raw.date, raw.time, fetchedAt);
   const lane = (mode: TravelMode, kind: LaneKind, value?: RawLane) =>
-    normalizeLane(mode, kind, value, raw.time, fetchedAt);
+    normalizeLane(mode, kind, value, raw.time, fetchedAt - (clock?.lagMs ?? 0));
 
   return {
     id: raw.port_number,
@@ -45,7 +49,7 @@ function normalizeCrossing(raw: RawCrossing, fetchedAt: number): Crossing {
     crossingName: raw.crossing_name?.trim() ?? "",
     hours: raw.hours?.trim() ?? "",
     notice: raw.construction_notice?.trim() ?? "",
-    clockOffsetMs: clockOffset(raw.date, raw.time, fetchedAt),
+    clockOffsetMs: clock?.offsetMs ?? null,
     lanes: [
       lane("car", "standard", raw.passenger_vehicle_lanes?.standard_lanes),
       lane("car", "ready", raw.passenger_vehicle_lanes?.ready_lanes),
@@ -64,7 +68,8 @@ function normalizeLane(
   kind: LaneKind,
   raw: RawLane | undefined,
   portTime: string | undefined,
-  fetchedAt: number,
+  /** When it was `portTime`. */
+  writtenAt: number,
 ): Lane {
   const reportedLabel = raw?.update_time?.trim().replace(/^At /, "") || null;
   const age = readingAgeMinutes(reportedLabel, portTime);
@@ -75,16 +80,26 @@ function normalizeLane(
     delayMinutes: parseCount(raw?.delay_minutes),
     lanesOpen: parseCount(raw?.lanes_open),
     reportedLabel,
-    reportedAt: age === null ? null : fetchedAt - age * 60_000,
+    reportedAt: age === null ? null : writtenAt - age * 60_000,
   };
 }
 
-function clockOffset(date = "", time = "", fetchedAt: number): number | null {
+/**
+ * The feed's time is when CBP last wrote the feed, which can be many minutes ago. Every port is a
+ * whole number of hours from UTC, so whatever is left over is how far behind the feed is.
+ */
+function portClockOffset(
+  date = "",
+  time = "",
+  fetchedAt: number,
+): { offsetMs: number; lagMs: number } | null {
   const day = date.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
   const clock = time.match(/^(\d{1,2}):(\d{2})/);
   if (!day || !clock) return null;
-  const local = Date.UTC(+day[3], +day[1] - 1, +day[2], +clock[1], +clock[2]);
-  return local - fetchedAt;
+  const written = Date.UTC(+day[3], +day[1] - 1, +day[2], +clock[1], +clock[2]);
+  const behind = written - fetchedAt;
+  const offsetMs = Math.ceil((behind - CLOCK_SLACK_MS) / HOUR_MS) * HOUR_MS;
+  return { offsetMs, lagMs: Math.max(0, offsetMs - behind) };
 }
 
 function parseStatus(value = ""): LaneStatus {
